@@ -1,0 +1,15 @@
+# colcon / ament
+build/
+install/
+log/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# editor
+.vscode/
+*.swp

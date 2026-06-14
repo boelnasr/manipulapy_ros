@@ -1,0 +1,10 @@
+# STUB — final schema pending design Section 3/4.
+# Plan a joint-space trajectory with ManipulaPy path planning.
+geometry_msgs/PoseStamped target_pose
+float64[] start_config
+---
+trajectory_msgs/JointTrajectory trajectory
+bool success
+string message
+---
+float64 progress         # 0.0 .. 1.0

@@ -1,0 +1,10 @@
+<!-- STUB — pluginlib export; class name finalized with the plugin implementation. -->
+<library path="manipulapy_kinematics_plugin">
+  <class name="manipulapy_kinematics_plugin/ManipulaPyKinematicsPlugin"
+         type="manipulapy_kinematics_plugin::ManipulaPyKinematicsPlugin"
+         base_class_type="kinematics::KinematicsBase">
+    <description>
+      ManipulaPy-backed inverse kinematics solver for MoveIt2.
+    </description>
+  </class>
+</library>

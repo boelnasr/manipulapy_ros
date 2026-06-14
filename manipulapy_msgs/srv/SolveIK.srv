@@ -1,0 +1,9 @@
+# STUB — final schema pending design Section 3.
+# Request a ManipulaPy IK solution for a target pose.
+geometry_msgs/PoseStamped target_pose
+float64[] seed            # optional warm-start joint configuration
+string solver            # "" = default; e.g. "dls", "trac_ik"
+---
+float64[] solution
+bool success
+string message

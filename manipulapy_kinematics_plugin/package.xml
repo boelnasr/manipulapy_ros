@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<package format="3">
+  <name>manipulapy_kinematics_plugin</name>
+  <version>0.0.0</version>
+  <description>MoveIt2 KinematicsBase plugin backed by ManipulaPy. Boundary mechanism (embed vs service-shim) set by the spike.</description>
+  <maintainer email="aboelnasr1997@gmail.com">Mohamed Aboelnasr</maintainer>
+  <license>AGPL-3.0-or-later</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>moveit_core</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>tf2_eigen</depend>
+  <depend>manipulapy_msgs</depend>
+  <!-- spike option A adds: pybind11 / python3-dev embedding deps -->
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <moveit_core plugin="${prefix}/manipulapy_kinematics_plugin_description.xml"/>
+  </export>
+</package>

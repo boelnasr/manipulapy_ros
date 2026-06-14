@@ -1,0 +1,10 @@
+# STUB — final schema pending design Section 3.
+# Inverse/forward dynamics via ManipulaPy ManipulatorDynamics.
+float64[] q
+float64[] dq
+float64[] ddq
+float64[] gravity        # optional; empty = default
+---
+float64[] tau            # inverse-dynamics torques
+bool success
+string message
