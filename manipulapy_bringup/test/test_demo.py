@@ -18,6 +18,7 @@ from manipulapy_msgs.msg import Manipulability
 from manipulapy_msgs.srv import ComputeFK
 from moveit_msgs.msg import Constraints, MoveItErrorCodes, OrientationConstraint, PositionConstraint
 from moveit_msgs.srv import GetMotionPlan, GetPositionIK
+from sensor_msgs.msg import JointState
 from shape_msgs.msg import SolidPrimitive
 
 ARM_JOINTS = [f"panda_joint{i}" for i in range(1, 8)]
@@ -42,12 +43,14 @@ class TestDemo(unittest.TestCase):
         cls.node = rclpy.create_node("test_demo")
         cls.ik_solves = []  # one message per IK solve by manipulapy_node
         cls.states = []  # one message per processed /joint_states
+        cls.joints = []
         cls.node.create_subscription(
             Manipulability, "/manipulapy_node/ik_manipulability", cls.ik_solves.append, 10
         )
         cls.node.create_subscription(
             Manipulability, "/manipulapy_node/manipulability", cls.states.append, 10
         )
+        cls.node.create_subscription(JointState, "/joint_states", cls.joints.append, 10)
 
     @classmethod
     def tearDownClass(cls):
@@ -148,7 +151,60 @@ class TestDemo(unittest.TestCase):
                 getattr(reached, axis), getattr(target.pose.position, axis), delta=2e-3
             )
 
-    def test_2_node_killed_and_restarted(self, proc_info):
+    def run_example(self, *args):
+        return subprocess.run(
+            ["ros2", "run", "manipulapy_bringup", "example.py", *args],
+            capture_output=True, text=True, timeout=60.0,
+        )
+
+    def hand_position(self):
+        self.joints.clear()
+        self.spin_until(lambda: self.joints)
+        angles = dict(zip(self.joints[-1].name, self.joints[-1].position))
+        return self.fk([angles[name] for name in ARM_JOINTS]).pose.position
+
+    def test_2_example_script(self):
+        start = self.hand_position()
+
+        planned = self.run_example("--dz", "-0.1")
+        self.assertEqual(planned.returncode, 0, planned.stderr)
+        self.assertIn("Only planned", planned.stdout)
+        self.assertAlmostEqual(self.hand_position().z, start.z, delta=1e-4)  # did not move
+
+        unreachable = self.run_example("--dx", "5", "--execute")
+        self.assertNotEqual(unreachable.returncode, 0)
+        self.assertIn("solve_ik failed", unreachable.stderr)
+        self.assertAlmostEqual(self.hand_position().z, start.z, delta=1e-4)
+
+        executed = self.run_example("--dz", "-0.1", "--execute")
+        self.assertEqual(executed.returncode, 0, executed.stderr)
+        end = self.hand_position()
+        for axis, offset in (("x", 0.0), ("y", 0.0), ("z", -0.1)):
+            self.assertAlmostEqual(getattr(end, axis), getattr(start, axis) + offset, delta=5e-3)
+
+    def test_3_ctrl_c_stops_the_motion(self):
+        start = self.hand_position().x
+        example = subprocess.Popen(
+            ["ros2", "run", "manipulapy_bringup", "example.py", "--dx", "0.3", "--execute"],
+            stderr=subprocess.PIPE, text=True, start_new_session=True,
+            # A shell's background jobs ignore Ctrl-C and would pass that on to the example.
+            preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
+        )
+        try:
+            self.spin_until(lambda: self.hand_position().x > start + 0.03, 30.0)
+            os.killpg(example.pid, signal.SIGINT)  # like Ctrl-C in a terminal
+            _, errors = example.communicate(timeout=20.0)
+        finally:
+            if example.poll() is None:
+                os.killpg(example.pid, signal.SIGKILL)
+        self.assertNotEqual(example.returncode, 0)
+        self.assertIn("Motion cancelled", errors)
+        stopped = self.hand_position().x
+        self.assertLess(stopped, start + 0.25)
+        time.sleep(1.0)
+        self.assertAlmostEqual(self.hand_position().x, stopped, delta=1e-3)
+
+    def test_4_node_killed_and_restarted(self, proc_info):
         self.spin_until(lambda: self.states)
         target = self.fk(GOAL)
         self.assert_ik_solves(target)
