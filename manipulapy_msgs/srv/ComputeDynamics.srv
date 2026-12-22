@@ -1,10 +1,13 @@
-# STUB — final schema pending design Section 3.
-# Inverse/forward dynamics via ManipulaPy ManipulatorDynamics.
-float64[] q
-float64[] dq
-float64[] ddq
-float64[] gravity        # optional; empty = default
+# Inverse dynamics only, with no external tip force.
+string[] joint_names         # must match the model's names and order
+float64[] q                  # rad, ordered as joint_names
+float64[] dq                 # rad/s
+float64[] ddq                # rad/s^2
+float64[] gravity            # m/s^2 in the base frame; empty = [0, 0, -9.81]
 ---
-float64[] tau            # inverse-dynamics torques
-bool success
+uint8 SUCCESS=0
+uint8 INVALID_REQUEST=2
+uint8 UNAVAILABLE=3          # the robot model lacks inertia data
+uint8 status
 string message
+float64[] tau                # Nm, ordered as joint_names
