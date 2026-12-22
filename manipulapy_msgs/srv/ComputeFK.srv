@@ -1,0 +1,10 @@
+# Forward kinematics of the tip in the base frame. Units: m, rad; quaternion xyzw.
+string[] joint_names         # must match the model's names and order
+float64[] positions          # rad, ordered as joint_names
+---
+uint8 SUCCESS=0
+uint8 INVALID_REQUEST=2
+uint8 status
+string message
+geometry_msgs/PoseStamped pose   # frame_id = base link
+manipulapy_msgs/Manipulability manipulability

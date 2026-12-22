@@ -1,0 +1,23 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t manipulapy_ros:ci .
+      - name: Build and test
+        # colcon runs under the venv so the Python tests can import ManipulaPy.
+        # colcon test exits 0 on failing tests; test-result does not.
+        run: |
+          docker run --rm -v "$PWD:/ws/src/manipulapy_ros:ro" -w /ws manipulapy_ros:ci bash -ec '
+            source /opt/ros/jazzy/setup.bash
+            colcon build
+            source install/setup.bash
+            /opt/manipulapy_venv/bin/python -m colcon test --event-handlers console_cohesion+
+            colcon test-result --verbose
+          '

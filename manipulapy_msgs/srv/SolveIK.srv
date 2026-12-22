@@ -1,9 +1,14 @@
-# STUB — final schema pending design Section 3.
-# Request a ManipulaPy IK solution for a target pose.
-geometry_msgs/PoseStamped target_pose
-float64[] seed            # optional warm-start joint configuration
-string solver            # "" = default; e.g. "dls", "trac_ik"
+# Inverse kinematics of the tip in the base frame. Units: m, rad, s; quaternion xyzw.
+geometry_msgs/PoseStamped target_pose   # frame_id = base link; stamp = request time, 0 = never expires
+string[] joint_names                    # must match the model's names and order
+float64[] seed                          # rad; empty = middle of the joint range
+float64 timeout                         # s; <= 0 = a single attempt; capped at 5 s
 ---
-float64[] solution
-bool success
+uint8 SUCCESS=0
+uint8 NO_SOLUTION=1
+uint8 INVALID_REQUEST=2
+uint8 EXPIRED=4              # waited in the queue past stamp + timeout; not attempted
+uint8 status
 string message
+float64[] solution           # rad, ordered as joint_names
+manipulapy_msgs/Manipulability manipulability

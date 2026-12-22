@@ -7,9 +7,9 @@ find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 
-# NOTE: interface contents are stubs pending design Section 3 (node/service surface).
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/SolveIK.srv"
+  "srv/ComputeFK.srv"
   "srv/ComputeDynamics.srv"
   "msg/Manipulability.msg"
   "action/PlanTrajectory.action"
