@@ -104,3 +104,7 @@ with the same `robot_description` as MoveIt.
 
 **Torques come from the inertias in MoveIt's Panda model**, which differ from Franka's
 published values. Don't use them for torque control of a real arm.
+
+## License
+
+AGPL-3.0-or-later, the same as ManipulaPy. See [LICENSE](LICENSE).
