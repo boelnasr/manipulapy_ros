@@ -58,13 +58,27 @@ Drag the marker to set a goal (orange). ManipulaPy solves the IK for every step 
 IK requests can time out for the first few seconds after launch, until MoveIt and the node
 are connected.
 
-RViz needs a display inside the container. Without Docker, create the environment with
+RViz needs a display inside the container. On Windows with WSL, add these options to
+`docker run`: `-e DISPLAY=:0 -v /mnt/wslg/.X11-unix:/tmp/.X11-unix`. Without Docker, create the environment with
 `python3 -m venv --system-site-packages <dir>`, install ManipulaPy into it, and pass
 `python:=<dir>/bin/python` to the launch file.
 
 ## Examples
 
-With the demo running, solve IK for the Panda's `ready` pose:
+[`example.py`](manipulapy_bringup/scripts/example.py) uses everything together from Python. It
+reads the current pose, solves the IK for a small offset, checks manipulability and holding
+torques, and lets MoveIt plan the motion. Start the demo, open a second terminal in the same
+container (`docker exec -it <container> bash`, then `source install/setup.bash`), and run:
+
+```bash
+ros2 run manipulapy_bringup example.py --dz 0.1            # offset in m; only plans
+ros2 run manipulapy_bringup example.py --dz 0.1 --execute  # plans again and moves the arm
+```
+
+**`--execute` moves whatever arm MoveIt is connected to.** In the demo that is always the
+simulated one. Ctrl-C stops a running motion.
+
+You can also call the services one by one. Solve IK for the Panda's `ready` pose:
 
 ```bash
 ros2 service call /manipulapy_node/solve_ik manipulapy_msgs/srv/SolveIK "{
