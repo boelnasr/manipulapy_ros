@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://relaxng.org/ns/structure/1.0"?>
 <package format="3">
   <name>manipulapy_ros</name>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
   <description>rclpy node wrapping ManipulaPy: IK, FK, dynamics, and manipulability services.</description>
   <maintainer email="aboelnasr1997@gmail.com">Mohamed Aboelnasr</maintainer>
   <license>AGPL-3.0-or-later</license>
@@ -11,7 +11,6 @@
   <depend>geometry_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
-  <depend>trajectory_msgs</depend>
   <depend>manipulapy_msgs</depend>
   <!-- ManipulaPy (>=1.5.0) is a pip dependency, not a rosdep key -->
 
