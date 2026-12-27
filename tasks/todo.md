@@ -10,14 +10,27 @@ Design: `docs/design.md`. Target: Jazzy, `ManipulaPy>=1.5.0`, Franka Panda.
 - [x] MoveIt plans and executes on mock hardware with ManipulaPy as IK solver, including
   dragging the goal marker in RViz.
 - [x] `example.py`: moves the hand by an offset, plans only unless told to execute.
-- [x] `Dockerfile` and CI workflow (the workflow has not run on GitHub yet).
+- [x] `Dockerfile` and CI workflow.
+- [x] First CI run on GitHub (2026-12-22).
+- [x] Add a `LICENSE` file (AGPL-3.0-or-later, same as ManipulaPy).
 
-## Before the first release
+## Release 0.1.0
 
-- [ ] **Trajectory action.** Blocked on ManipulaPy: 1.5.0's `plan_trajectory()` interpolates
-  and does not search. It needs a released public planner that accepts a joint-state
-  validity check, proven by a test with a known obstacle and a required detour.
-- [ ] Then write and approve a spec for `PlanTrajectory.action`. Fixed already: ManipulaPy
+- [x] Remove the empty `PlanTrajectory.action`, pin ManipulaPy in the image, add a weekly
+  CI run, a changelog and version numbers.
+- [ ] Merge, set the date in `CHANGELOG.md`, tag, and protect `master`.
+
+## Before daily use
+
+- [ ] Restart `manipulapy_node` when it dies.
+- [ ] Keep one slow IK request (up to 5 s) from blocking all others.
+- [ ] Make the service name in the plugin configurable; test a second robot.
+- [ ] Test long runs under steady load.
+
+## Later
+
+- [ ] **Trajectory action.** ManipulaPy 1.5.1 has the planner it needs (`plan_motion`).
+  Write and approve a spec for `PlanTrajectory.action`. Fixed already: ManipulaPy
   does path search and timing, MoveIt only validates, the action returns a plan and never
   commands hardware. The spec must cover:
   - goal type, start state, cancellation, deadline and result codes;
@@ -25,11 +38,6 @@ Design: `docs/design.md`. Target: Jazzy, `ManipulaPy>=1.5.0`, Franka Panda.
   - failing closed when the planning scene or validity service is missing or stale;
   - asynchronous validity calls that cannot deadlock the node;
   - positions, velocities and accelerations staying consistent after limit handling.
-- [x] Add a `LICENSE` file (AGPL-3.0-or-later, same as ManipulaPy).
-- [ ] First CI run on GitHub.
-
-## Later
-
 - [ ] Hardware execution, as its own design: controller ownership, monitoring, aborts and
   robot-specific safety limits.
 - [ ] Jazzy is supported until May 2029; consider Lyrical, which already ships NumPy 2.
