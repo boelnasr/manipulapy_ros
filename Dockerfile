@@ -14,6 +14,8 @@ RUN apt-get update \
 
 # ManipulaPy needs NumPy 2, Jazzy's apt has 1.26. The venv shadows it for
 # manipulapy_node only; rclpy still comes from the system packages.
+# Pinned to the versions the tests ran with, so that a new release cannot change results.
 RUN python3 -m venv --system-site-packages /opt/manipulapy_venv \
-  && /opt/manipulapy_venv/bin/pip install --no-cache-dir "ManipulaPy>=1.5.0"
+  && /opt/manipulapy_venv/bin/pip install --no-cache-dir \
+    ManipulaPy==1.5.1 numba==0.67.0 numpy==2.5.5 scipy==1.18.1
 ENV MANIPULAPY_QUIET=1

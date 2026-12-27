@@ -1,6 +1,10 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"  # weekly: the ROS packages are not pinned and change without a commit
 
 jobs:
   build-and-test:
