@@ -3,7 +3,7 @@
 <package format="3">
   <name>manipulapy_msgs</name>
   <version>0.0.0</version>
-  <description>Service, message, and action definitions for the ManipulaPy ROS2 wrapper.</description>
+  <description>Service and message definitions for the ManipulaPy ROS2 wrapper.</description>
   <maintainer email="aboelnasr1997@gmail.com">Mohamed Aboelnasr</maintainer>
   <license>AGPL-3.0-or-later</license>
 
@@ -12,7 +12,6 @@
 
   <depend>std_msgs</depend>
   <depend>geometry_msgs</depend>
-  <depend>trajectory_msgs</depend>
 
   <exec_depend>rosidl_default_runtime</exec_depend>
   <member_of_group>rosidl_interface_packages</member_of_group>

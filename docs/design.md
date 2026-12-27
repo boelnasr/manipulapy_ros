@@ -1,6 +1,7 @@
 # manipulapy_ros — Design Spec (WIP)
 
-> Status: **approved 2026-12-22** — Sections 1–5; the trajectory action is still open.
+> Status: **approved 2026-12-22** — Sections 1–5. Revised 2026-12-27: the
+> trajectory action moved out of the first release and still needs its own spec.
 > Separate repository from `ManipulaPy`. Depends on a stable published `ManipulaPy>=1.5.0`.
 
 ## Purpose
@@ -8,8 +9,8 @@
 A full **MoveIt2-style ROS2 integration** for ManipulaPy: expose the library's
 kinematics, dynamics, singularity/manipulability, and trajectory planning as
 reusable ROS2 components, with ManipulaPy slotting in as MoveIt2's
-IK/kinematics provider. The first usable release includes a trajectory-planning
-action; hardware execution is a later, separately validated milestone.
+IK/kinematics provider. In the first release MoveIt plans the motions; a
+trajectory-planning action and hardware execution are later, separate milestones.
 
 ## Why a separate repo (decoupled from ManipulaPy v1.4)
 
@@ -36,8 +37,8 @@ keep their signatures. So:
 | Repo strategy | **Separate repo** for the wrapper |
 | Target distro | **Jazzy** only (decided 2026-12-22; replaces Humble) |
 | Spec-first | The wrapper (this doc) |
-| First usable ROS release | Panda IK plugin, IK/FK, dynamics, manipulability, and trajectory-planning action; hardware execution later |
-| First-release trajectory ownership | ManipulaPy performs both path search and timing; MoveIt validates candidate states and the returned trajectory, but does not plan the path |
+| First usable ROS release | Panda IK plugin, IK/FK, dynamics and manipulability (revised 2026-12-27); trajectory-planning action and hardware execution later |
+| Trajectory action ownership | ManipulaPy performs both path search and timing; MoveIt validates candidate states and the returned trajectory, but does not plan the path |
 
 ## Target platform
 
@@ -50,7 +51,7 @@ keep their signatures. So:
 
 | Package | Lang | Purpose |
 |---|---|---|
-| `manipulapy_msgs` | msg/srv/action | The typed contract |
+| `manipulapy_msgs` | msg/srv | The typed contract |
 | `manipulapy_ros` | Python (rclpy) | One node, `manipulapy_node`. All library math lives here |
 | `manipulapy_kinematics_plugin` | C++ | Thin MoveIt `kinematics::KinematicsBase` plugin that calls the node |
 | `manipulapy_bringup` | launch/config | Demo launch file and `kinematics.yaml` |
@@ -69,16 +70,16 @@ NumPy 2 and any Python crash out of `move_group`. Waits are bounded, and each so
 is checked against MoveIt's FK and joint bounds. Embedding Python was rejected because
 the node is needed anyway; revisit it only if the near-seed p95 exceeds 30 ms.
 
-## Section 3 — Node, services and topics (APPROVED, except the trajectory action)
+## Section 3 — Node, services and topics (APPROVED)
 
 - Services: `SolveIK`, `ComputeFK`, `ComputeDynamics` (inverse dynamics).
 - Topics: `~/manipulability` for the live arm state, `~/ik_manipulability` per IK solve.
 - One robot model: the node loads the same `robot_description` as MoveIt.
 
-`PlanTrajectory.action` stays a stub (TBD). It must use ManipulaPy for both path search
-and timing, return a plan only, and use MoveIt's planning scene for validation.
-ManipulaPy 1.5.0's `plan_trajectory()` interpolates and does not search, so a public
-ManipulaPy planner has to be released before the action is designed.
+`PlanTrajectory.action` was a stub and is not part of 0.1.0. When it is designed, it must
+use ManipulaPy for both path search and timing, return a plan only, and use MoveIt's
+planning scene for validation. ManipulaPy 1.5.1 has a public planner for this
+(`ManipulaPy.motion_planner.plan_motion`), so only the spec is missing.
 
 ## Section 4 — Bringup (APPROVED)
 
