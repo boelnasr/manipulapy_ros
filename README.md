@@ -1,19 +1,57 @@
 # manipulapy_ros
 
-ROS2 (Jazzy) integration for [ManipulaPy](https://github.com/aboelnasr1997/ManipulaPy) —
+ROS2 (Jazzy) integration for [ManipulaPy](https://github.com/boelnasr/ManipulaPy) —
 a MoveIt2-style wrapper exposing ManipulaPy's kinematics, dynamics, and
 singularity/manipulability analysis as reusable ROS2 components, with ManipulaPy
 slotting in as MoveIt2's IK/kinematics provider.
 
 > **Status:** IK, FK, dynamics and manipulability work with MoveIt 2 on **mock hardware**.
-> The trajectory action (`PlanTrajectory`) is not implemented yet: ManipulaPy needs a
-> collision-aware planner first. Design: [`docs/design.md`](docs/design.md).
+> MoveIt plans the motions; planning with ManipulaPy itself is not included yet.
+> Design: [`docs/design.md`](docs/design.md). Changes: [`CHANGELOG.md`](CHANGELOG.md).
+
+![Dragging the goal in RViz, then Plan & Execute moves the simulated Panda there](docs/images/rviz_demo.gif)
+
+## First steps
+
+You only need Docker and Git. The first image build downloads several GB.
+
+**1. Get the code and build it**
+
+```bash
+git clone https://github.com/boelnasr/manipulapy_ros.git
+cd manipulapy_ros
+docker build -t manipulapy_ros:jazzy - < Dockerfile
+docker run --rm -it --name manipulapy -v "$PWD:/ws/src/manipulapy_ros:ro" -w /ws manipulapy_ros:jazzy bash
+
+# inside the container
+colcon build
+source install/setup.bash
+```
+
+**2. Start the simulated Panda** and wait for `You can start planning now!`
+
+```bash
+ros2 launch manipulapy_bringup demo.launch.py rviz:=false
+```
+
+**3. Move the hand up by 10 cm**, from a second terminal:
+
+```bash
+docker exec -it manipulapy bash
+
+# inside the container
+source install/setup.bash
+ros2 run manipulapy_bringup example.py --dz 0.1 --execute
+```
+
+The script prints the start pose, the IK solution, manipulability, holding torques and the
+pose it reached. To drag the goal in RViz as shown above, see [Demo](#demo).
 
 ## Packages
 
 | Package | Purpose |
 |---|---|
-| `manipulapy_msgs` | Services, messages and the (unimplemented) trajectory action |
+| `manipulapy_msgs` | Services and messages |
 | `manipulapy_ros` | `manipulapy_node`: all ManipulaPy math, offered as ROS services and topics |
 | `manipulapy_kinematics_plugin` | Thin MoveIt `kinematics::KinematicsBase` plugin that calls the node |
 | `manipulapy_bringup` | Panda demo launch file and `kinematics.yaml` |
@@ -22,7 +60,7 @@ slotting in as MoveIt2's IK/kinematics provider.
 
 - ROS 2 **Jazzy** (Ubuntu 24.04) with MoveIt 2 and `ros2_control`
 - **`ManipulaPy>=1.5.0`** in its own Python environment, because it needs NumPy 2 and
-  Jazzy ships 1.26
+  Jazzy ships 1.26. Tested with 1.5.1
 
 The [`Dockerfile`](Dockerfile) sets all of this up, on any host with Docker.
 
