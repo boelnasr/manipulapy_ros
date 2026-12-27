@@ -2,7 +2,7 @@
 
 All four packages share one version number.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-27)
 
 First release, for ROS 2 Jazzy and the Franka Panda. Tested with ManipulaPy 1.5.1 on
 simulated hardware only.

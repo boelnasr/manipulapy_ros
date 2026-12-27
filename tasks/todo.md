@@ -18,7 +18,7 @@ Design: `docs/design.md`. Target: Jazzy, `ManipulaPy>=1.5.0`, Franka Panda.
 
 - [x] Remove the empty `PlanTrajectory.action`, pin ManipulaPy in the image, add a weekly
   CI run, a changelog and version numbers.
-- [ ] Merge, set the date in `CHANGELOG.md`, tag, and protect `master`.
+- [x] Merge, set the date in `CHANGELOG.md`, tag, and protect `master` (2026-12-27).
 
 ## Before daily use
 
